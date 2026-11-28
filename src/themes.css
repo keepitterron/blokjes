@@ -37,6 +37,9 @@
   --tag/-ink     the tilted label behind home-screen headings (sticker palettes)
   --line-ink     text on --line, when --card isn't readable there (defaults to --card)
 */
+/* Reset per palette, so a swatch never inherits the page's art or forced dark mode. Palettes below override these. */
+:where([data-palette]){--page-art:none;color-scheme:light dark}
+
 :root,[data-palette="lavender"]{
   --bg:light-dark(#F3F0FA,#1C1828);--ink:light-dark(#2C2440,#EEEAF7);--ink2:light-dark(#655D80,#AFA7C6);--line:light-dark(#DCD6EA,#3A3350);
   --card:light-dark(#FFFFFF,#282338);--soft:light-dark(#E8E3F4,#312B44);--spot:light-dark(#E2DAF3,#4A4163);
