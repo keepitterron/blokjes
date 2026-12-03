@@ -244,6 +244,9 @@ body.pakjes .cb.o{--c:#A0662E;--cl:#D8A066;--cd:#7E4C1F;--cdd:#5E3714;border-rad
 .nt.t,.nd.t{color:var(--ten-d)}
 .nt.o,.nd.o{color:var(--one-d)}
 .nt s,.nd s{font-size:.72em;opacity:.6;text-decoration-thickness:2px}
+.nt{transition:opacity .3s}
+.nt.was{opacity:.3}
+.cb.gone,.bar.gone{opacity:.42;filter:saturate(.45)}
 .nt b,.nd b{font-weight:inherit;display:inline-block}
 .mat.lone .tcell{min-height:0;min-width:48px}
 .total{position:absolute;top:8px;left:10px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:0 1px 0 rgba(90,60,25,.18)}

@@ -45,7 +45,7 @@ Skills are worked through in this order. All answers are under 100.
 The tray is a wooden mat. For + and −, it is laid out like a written column sum: tens and ones columns, the first number on top, a ledge, and the second number (or a take-away target) below it.
 
 - **Addition.** She taps a bottom one and it flies into the next free ten-frame slot on top. Each tap moves exactly one cube. A full frame glows. Tapping it gathers the ten cubes into the centre and turns them into a ten that flies to the tens column. Then she moves the bottom tens up. Hints enforce the order: ones first, and the full frame must be traded before tens can move.
-- **Subtraction.** The bottom row shows dashed targets for the subtrahend. Without borrowing, she taps top ones and they fly down into the targets one at a time. With borrowing, a ghost frame appears as a cue. Tapping a ten shakes it, flies it across, and opens it into a full frame. That frame glows: one tap takes all the ones out of it in one go (10 − 7 = 3), and a tap on the ones left in it puts them with the loose ones (3 + 5 = 8). Then she takes the tens.
+- **Subtraction.** The bottom row shows dashed targets for the subtrahend. Without borrowing, she taps top ones and they fly down into the targets one at a time. With borrowing, a ghost frame appears as a cue. Tapping a ten shakes it, flies it across, and opens it into a full frame. That frame glows: one tap takes all the ones out of it in one go (10 − 7 = 3), and a tap on the ones left in it puts them with the loose ones (3 + 5 = 8). Then she takes the tens. Blocks that have been taken away sit faded in their targets.
 - **Times.** A highlighted row piece sits on a shelf. Each tap flies a copy up onto the next row. Skip-count labels (3, 6, 9…) appear beside the rows. Tapping the last row sends it back.
 - **Sharing.** The pile sits in ten-frames above the ledge, with bowls below. Each tap deals one round, with one cube flying to each bowl.
 
@@ -69,7 +69,7 @@ The last two steps start with a question, “Are there enough ones?”. After th
 
 **The method.** Ones are taken from the opened ten in one go, never counted off, and the ones left over are added to the loose ones. This is the same move the daily session uses for borrowing sums.
 
-**Written digits.** The top number is written above its blocks. When a ten is opened, the old digits are crossed out beside the new ones (2 crossed to 1, 5 crossed to 15), like the written column method. In “Same number, new shape” a badge keeps showing the total.
+**Written digits.** The top number is written above its blocks. When a ten is opened, the old digits are crossed out beside the new ones (2 crossed to 1, 5 crossed to 15), like the written column method. Once blocks are taken from a column, its written number fades, because it no longer counts what is there. In “Same number, new shape” a badge keeps showing the total.
 
 **Answers per column.** She writes the ones as soon as the ones are done, then takes the tens and writes those.
 

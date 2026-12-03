@@ -103,7 +103,7 @@ function renderPad() {
 /* tray */
 function trayHTML() {
   const l = L(), o = view !== 'pic' && opened()
-  const nt = { t: lone() ? '' : crossed(P.at, P.at - 1, o, justOpened), o: crossed(onesAtStart(), onesAtStart() + 10, o, justOpened) }
+  const nt = { t: lone() ? '' : crossed(P.at, P.at - 1, o, justOpened), o: crossed(onesAtStart(), onesAtStart() + 10, o, justOpened), tWas: view !== 'pic' && ps.takenT > 0, oWas: view !== 'pic' && ps.takenO > 0 }
   const mo = { nt, lone: lone(), bare: P.kind === 'open' }
   if (view === 'pic') {
     const s = initTray()

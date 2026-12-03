@@ -34,13 +34,13 @@ export function framesHTML(frames: number[], o: FrameOpts = {}) {
   return h
 }
 
-/** Take-away targets for ones; #tkO marks the next one. */
+/** Take-away targets for ones; #tkO marks the next one. Blocks already taken away are faded. */
 export function trackFrame(n: number, taken: number) {
   if (n === 0) return ''
   let h = '<div class="frame track">'
   for (let i = 0; i < 10; i++) {
     if (i >= n) h += '<span class="sl off"></span>'
-    else if (i < taken) h += `<span class="sl">${CUBE}</span>`
+    else if (i < taken) h += '<span class="sl"><i class="cb o gone"></i></span>'
     else h += `<span class="sl tgt"${i === taken ? ' id="tkO"' : ''}></span>`
   }
   return h + '</div>'
@@ -49,18 +49,19 @@ export function trackFrame(n: number, taken: number) {
 /** Take-away targets for tens; #tkT marks the next one. */
 export function trackTens(n: number, taken: number) {
   let h = ''
-  for (let i = 0; i < n; i++) h += i < taken ? `<i class="bar${i === 5 ? ' g5' : ''}"></i>` : `<i class="bar ghost${i === 5 ? ' g5' : ''}"${i === taken ? ' id="tkT"' : ''}></i>`
+  for (let i = 0; i < n; i++) h += i < taken ? `<i class="bar gone${i === 5 ? ' g5' : ''}"></i>` : `<i class="bar ghost${i === 5 ? ' g5' : ''}"${i === taken ? ' id="tkT"' : ''}></i>`
   return h
 }
 
 /**
  * Place-value mat laid out like a written column sum.
- * nt: the top number written above its blocks. lone: no tens anywhere. bare: nothing below the ledge.
+ * nt: the top number written above its blocks, faded (tWas, oWas) once blocks have been taken from under it.
+ * lone: no tens anywhere. bare: nothing below the ledge.
  */
-export function matPV(sign: string, aT: string, aO: string, bT: string, bO: string, o: { nt?: { t: string; o: string }; lone?: boolean; bare?: boolean } = {}) {
+export function matPV(sign: string, aT: string, aO: string, bT: string, bO: string, o: { nt?: { t: string; o: string; tWas?: boolean; oWas?: boolean }; lone?: boolean; bare?: boolean } = {}) {
   const l = L()
   return `<div class="mat${o.lone ? ' lone' : ''}"><span></span><span class="mh t">${l.colT}</span><span class="mh o">${l.colO}</span>
-    ${o.nt ? `<span></span><span class="nt t f">${o.nt.t}</span><span class="nt o f">${o.nt.o}</span>` : ''}
+    ${o.nt ? `<span></span><span class="nt t f${o.nt.tWas ? ' was' : ''}">${o.nt.t}</span><span class="nt o f${o.nt.oWas ? ' was' : ''}">${o.nt.o}</span>` : ''}
     <span></span><div class="tcell" id="aT">${aT}</div><div class="ocell" id="aO">${aO}</div>
     ${o.bare ? '' : `<div class="ledge"></div>
     <span class="sign f">${sign}</span><div class="tcell" id="bT">${bT}</div><div class="ocell" id="bO">${bO}</div>`}</div>`
