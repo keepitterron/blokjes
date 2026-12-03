@@ -43,7 +43,7 @@ const en = {
   slips:{carry:'forgetting the carried ten',flip:'taking the smaller ones digit from the bigger one',keep:'forgetting the ten that was opened',added:'adding instead of multiplying',other:'other slips'},
   mostSlip:(s:string,n:number)=>`Most common slip: ${s} (${n} ${n===1?'time':'times'}).`,
   days:['M','T','W','T','F','S','S'],woof:['Woof!','Bau!','Woef!','Wof?'],sound:'Sound',quit:'Stop for now',
-  palette:'Colours',palettes:{lavender:'Lavender',pink:'Pink',unicorn:'Unicorn',squiggles:'Squiggles',sprinkles:'Sprinkles',fruit:'Fruit salad',galaxy:'Galaxy'},
+  palette:'Colours',palettes:{lavender:'Lavender',pink:'Pink',unicorn:'Unicorn',squiggles:'Squiggles',sprinkles:'Sprinkles',fruit:'Fruit salad',galaxy:'Galaxy',polar:'Poly-beary'},
   // The borrowing workshop.
   bw:{
     title:'Borrowing, step by step',meta:'One sum, taken apart into small steps. About 3 minutes.',start:'Start',
@@ -121,7 +121,7 @@ const nl: typeof en = {
   slips:{carry:'het extra tiental vergeten',flip:'de kleinste eenheid van de grootste afhalen',keep:'vergeten dat er een tiental is ingewisseld',added:'optellen in plaats van keer',other:'andere foutjes'},
   mostSlip:(s:string,n:number)=>`Meest voorkomende foutje: ${s} (${n} keer).`,
   days:['M','D','W','D','V','Z','Z'],woof:['Woef!','Bau!','Woof!','Wof?'],sound:'Geluid',quit:'Stoppen',
-  palette:'Kleuren',palettes:{lavender:'Lavendel',pink:'Roze',unicorn:'Eenhoorn',squiggles:'Kronkels',sprinkles:'Hagelslag',fruit:'Fruitsalade',galaxy:'Sterrenstelsel'},
+  palette:'Kleuren',palettes:{lavender:'Lavendel',pink:'Roze',unicorn:'Eenhoorn',squiggles:'Kronkels',sprinkles:'Hagelslag',fruit:'Fruitsalade',galaxy:'Sterrenstelsel',polar:'Poly-beary'},
   bw:{
     title:'Inwisselen, stap voor stap',meta:'Eén som, in kleine stapjes uit elkaar gehaald. Ongeveer 3 minuten.',start:'Beginnen',
     levels:['Bouwen','Plaatje','Getallen','Leg het uit aan Spartacus'],
