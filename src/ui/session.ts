@@ -1,4 +1,5 @@
 // The practice session: sum loading, the tray and its moves, answer entry and grading.
+import { subPhase } from '../core/borrow.ts'
 import { currentSkill, grade, iso, planSession, queueMissed, recordDay, recordTime, SESSION_LENGTH, type Change, type Result, type Slot, type Stage } from '../core/progress.ts'
 import { gen, pick, SK, slip, type Problem, type Slip } from '../core/skills.ts'
 import { quicker, record, zoom } from '../core/speed.ts'
@@ -9,8 +10,9 @@ import { renderDone } from './done.ts'
 import { dogSVG, mood, petDog } from './dog.ts'
 import { renderHome } from './home.ts'
 import { ICON } from './icons.ts'
-import { burst, center, cheer, fly, GREENS, landAt, MIX, REDUCE, wait, zap } from './motion.ts'
+import { burst, center, cheer, fly, landAt, MIX, REDUCE, wait, zap } from './motion.ts'
 import { SND } from './sound.ts'
+import { joinOnes, openTen, takeGroup, takeOne, takeTen, type SubCtx } from './submoves.ts'
 
 type Current = Problem & { review: boolean; stage: Stage }
 type View = 'build' | 'pic' | 'hidden' | 'shown'
@@ -33,7 +35,8 @@ let ps: Build
 let vals = { t: '', o: '' }, sel: 't' | 'o' = 'o', attempts = 0, helped = false, finished = false, cellMode = '', msgLock = false
 let lastTyped: 't' | 'o' | null = null, cooling = false, chkT = 0, advT = 0, idleT = 0, tAct = 0, tLast = 0
 
-const sum = (a: number[]) => a.reduce((x, y) => x + y, 0)
+/** Where a take-away sum stands. Sums that need a ten opened take their ones in one go from the opened ten. */
+const subNow = () => subPhase(ps, P.bo, P.bt, P.bo > P.ao)
 
 function initBuild(): Build {
   return {
@@ -104,10 +107,10 @@ function buildHTML() {
       framesHTML([ps.sO], { act: 'bmove' }))
   }
   if (P.op === '−') {
-    const rem = P.bo - ps.takenO
+    const ph = subNow()
     return matPV('−',
       barsHTML(ps.tens, { act: 'aten', pop: !!ps.popBar }),
-      framesHTML(ps.frames, { act: 'aone', ghost: ps.takenO < P.bo && sum(ps.frames) < rem, unfold: ps.unfold, bone: ps.bone }),
+      framesHTML(ps.frames, { act: 'aone', hot: ph === 'group' || ph === 'join' ? { fi: ps.frames.length - 1, act: ph } : undefined, ghost: ph === 'open', unfold: ps.unfold, bone: ps.bone }),
       trackTens(P.bt, ps.takenT), trackFrame(P.bo, ps.takenO))
   }
   if (P.op === '×') return mulHTML(ps.rows, P.a, P.b, { build: true, labels: true, pop: !!ps.popRow })
@@ -138,12 +141,7 @@ function renderHint(flashText?: string) {
   else if (ps.view === 'pic') h = l.hPicture
   else if (ps.view === 'build') {
     if (P.op === '+') { const full = ps.frames.some(f => f === 10); h = ps.sO > 0 ? l.hMoveOnes : full ? l.hTrade : ps.sT > 0 ? l.hMoveTens : l.hWrite }
-    else if (P.op === '−') {
-      const rem = P.bo - ps.takenO
-      if (rem > 0) h = l.hTakeOnes(rem) + (sum(ps.frames) < rem ? ' ' + l.hBreak : '')
-      else if (ps.takenT < P.bt) h = l.hTakeTens(P.bt - ps.takenT)
-      else h = l.hWrite
-    }
+    else if (P.op === '−') h = subHint()
     else if (P.op === '×') h = ps.rows < P.a ? l.hRows(P.a, P.b) : ps.rows === P.a ? l.hRowsDone : l.hTooMany
     else h = ps.pile > 0 ? l.hShare(P.a, P.b) : l.hShareDone
   }
@@ -151,8 +149,18 @@ function renderHint(flashText?: string) {
 }
 function render() { renderTray(); renderHint() }
 
+function subHint() {
+  const l = L(), ph = subNow(), rem = P.bo - ps.takenO, left = ps.frames.at(-1) ?? 0
+  if (ph === 'open') return l.hTakeOnes(rem) + ' ' + l.hBreak
+  if (ph === 'ones') return l.hTakeOnes(rem)
+  if (ph === 'group') return l.hGroup(rem)
+  if (ph === 'join') return l.hJoin(left, ps.frames[0] ?? 0, 10 - left)
+  return ph === 'tens' ? l.hTakeTens(P.bt - ps.takenT) : l.hWrite
+}
+
 /* moves: shared by taps and the replay */
 const last = (s: string) => qa(s).pop() ?? null
+const sub: SubCtx = { get root() { return $('#tray') }, cur: () => ps, render }
 
 async function addMoveOne(el?: HTMLElement) {
   const s = ps; if (s.sO <= 0) return
@@ -188,33 +196,6 @@ async function addMoveTen(el?: HTMLElement) {
   const dest = q('#tslot'), pt = dest && center(dest)
   await fly(src, dest, BAR, { fast: s.locked }); if (ps !== s) return
   s.sT--; s.tens++; SND.pop(); render(); landAt(pt)
-}
-async function subTakeOne(el?: HTMLElement) {
-  const s = ps
-  const src = el ?? last('#aO [data-act="aone"]'); if (!src) return
-  const fi = Number(src.dataset['fi']), dest = q('#tkO'), pt = dest && center(dest)
-  await fly(src, dest, CUBE, { fast: s.locked }); if (ps !== s) return
-  s.frames[fi]!--; if (s.frames[fi] === 0 && s.frames.length > 1) s.frames.splice(fi, 1)
-  s.takenO++; SND.pop(); render(); landAt(pt)
-}
-async function subOpenTen(el?: HTMLElement) {
-  const s = ps
-  const src = el ?? last('#aT [data-act="aten"]'); if (!src) return
-  src.classList.add('shake'); SND.crack()
-  await wait(REDUCE ? 0 : 280); if (ps !== s) return
-  const dest = q('#gframe'), pt = dest && center(dest)
-  await fly(src, dest, BAR, { dur: 440, fast: s.locked }); if (ps !== s) return
-  burst(pt, GREENS, 14, 46)
-  s.tens--
-  if (s.frames.length === 1 && s.frames[0] === 0) { s.frames = [10]; s.unfold = 0 } else { s.frames.push(10); s.unfold = s.frames.length - 1 }
-  SND.snap(); render()
-}
-async function subTakeTen(el?: HTMLElement) {
-  const s = ps
-  const src = el ?? last('#aT [data-act="aten"]'); if (!src) return
-  const dest = q('#tkT'), pt = dest && center(dest)
-  await fly(src, dest, BAR, { fast: s.locked }); if (ps !== s) return
-  s.tens--; s.takenT++; SND.pop(); render(); landAt(pt)
 }
 async function mulAddRow() {
   const s = ps, src = q('#rowpiece'), dest = q('#nextrow'); if (!dest) return
@@ -258,14 +239,16 @@ function handle(act: string, el: HTMLElement) {
       else go(() => addMoveTen(el))
     }
   } else if (P.op === '−') {
-    const rem = P.bo - ps.takenO
-    if (act === 'aone') {
-      if (rem > 0) go(() => subTakeOne(el))
-      else renderHint(ps.takenT < P.bt ? l.hTakeTens(P.bt - ps.takenT) : l.hWrite)
+    const ph = subNow()
+    if (act === 'group') go(() => takeGroup(sub, P.bo - ps.takenO))
+    else if (act === 'join') go(() => joinOnes(sub))
+    else if (act === 'aone') {
+      if (ph === 'ones') go(() => takeOne(sub, el))
+      else renderHint(subHint())
     } else if (act === 'aten') {
-      if (rem > 0) { if (sum(ps.frames) < rem) go(() => subOpenTen(el)); else renderHint(l.hEnough) }
-      else if (ps.takenT < P.bt) go(() => subTakeTen(el))
-      else renderHint(l.hWrite)
+      if (ph === 'open') go(() => openTen(sub, el))
+      else if (ph === 'tens') go(() => takeTen(sub, el))
+      else renderHint(ph === 'ones' || ph === 'group' ? l.hEnough : subHint())
     }
   } else if (P.op === '×') {
     if (act === 'addrow') go(mulAddRow)
@@ -284,11 +267,13 @@ async function replay() {
     if (ok() && fi >= 0) { await wait(250); await addTrade(fi) }
     while (ok() && s.sT > 0) { await wait(60); await addMoveTen() }
   } else if (P.op === '−') {
-    while (ok() && s.takenO < P.bo) {
-      if (sum(s.frames) < P.bo - s.takenO) { await subOpenTen(); await wait(250) }
-      else { await subTakeOne(); await wait(20) }
+    for (let ph = subNow(); ok() && ph !== 'done'; ph = subNow()) {
+      if (ph === 'open') { await openTen(sub); await wait(250) }
+      else if (ph === 'group') { await takeGroup(sub, P.bo - s.takenO); await wait(250) }
+      else if (ph === 'join') { await joinOnes(sub); await wait(250) }
+      else if (ph === 'ones') { await takeOne(sub); await wait(20) }
+      else { await wait(60); await takeTen(sub) }
     }
-    while (ok() && s.takenT < P.bt) { await wait(60); await subTakeTen() }
   } else if (P.op === '×') {
     while (ok() && s.rows < P.a) { await mulAddRow(); await wait(120) }
   } else {

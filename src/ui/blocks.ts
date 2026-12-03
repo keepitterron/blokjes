@@ -16,14 +16,15 @@ export function barsHTML(n: number, o: { pop?: boolean; act?: string; ghostId?: 
   return h
 }
 
-interface FrameOpts { act?: string; tradeable?: boolean; unfold?: number | undefined; bone?: boolean; extraEmpty?: boolean; ghost?: boolean }
+/** hot: one glowing frame that is tapped as a whole (its cubes carry no action of their own). */
+interface FrameOpts { act?: string; tradeable?: boolean; unfold?: number | undefined; bone?: boolean; extraEmpty?: boolean; ghost?: boolean; hot?: { fi: number; act: string } | undefined }
 export function framesHTML(frames: number[], o: FrameOpts = {}) {
   let h = '', boneLeft = !!o.bone
   frames.forEach((f, fi) => {
-    const full = o.tradeable && f === 10, unfold = o.unfold === fi
-    h += `<div class="frame${full ? ' full' : ''}${unfold ? ' unfold' : ''}" data-fi="${fi}"${full ? ' data-act="trade"' : ''}>`
+    const full = o.tradeable && f === 10, unfold = o.unfold === fi, hot = o.hot?.fi === fi ? o.hot.act : ''
+    h += `<div class="frame${full ? ' full' : ''}${hot ? ' hot' : ''}${unfold ? ' unfold' : ''}" data-fi="${fi}"${full ? ' data-act="trade"' : hot ? ` data-act="${hot}"` : ''}>`
     for (let i = 0; i < 10; i++) {
-      if (i < f) { h += `<span class="sl">${cubeO(o.act, boneLeft, fi, unfold ? `--i:${i};--ux:${(2 - i % 5) * 25}px;--uy:${(0.5 - Math.floor(i / 5)) * 25}px` : '')}</span>`; boneLeft = false }
+      if (i < f) { h += `<span class="sl">${cubeO(hot ? undefined : o.act, boneLeft, fi, unfold ? `--i:${i};--ux:${(2 - i % 5) * 25}px;--uy:${(0.5 - Math.floor(i / 5)) * 25}px` : '')}</span>`; boneLeft = false }
       else h += '<span class="sl"></span>'
     }
     h += '</div>'
@@ -52,14 +53,21 @@ export function trackTens(n: number, taken: number) {
   return h
 }
 
-/** Place-value mat laid out like a written column sum. */
-export function matPV(sign: string, aT: string, aO: string, bT: string, bO: string) {
+/**
+ * Place-value mat laid out like a written column sum.
+ * nt: the top number written above its blocks. lone: no tens anywhere. bare: nothing below the ledge.
+ */
+export function matPV(sign: string, aT: string, aO: string, bT: string, bO: string, o: { nt?: { t: string; o: string }; lone?: boolean; bare?: boolean } = {}) {
   const l = L()
-  return `<div class="mat"><span></span><span class="mh t">${l.colT}</span><span class="mh o">${l.colO}</span>
+  return `<div class="mat${o.lone ? ' lone' : ''}"><span></span><span class="mh t">${l.colT}</span><span class="mh o">${l.colO}</span>
+    ${o.nt ? `<span></span><span class="nt t f">${o.nt.t}</span><span class="nt o f">${o.nt.o}</span>` : ''}
     <span></span><div class="tcell" id="aT">${aT}</div><div class="ocell" id="aO">${aO}</div>
-    <div class="ledge"></div>
-    <span class="sign f">${sign}</span><div class="tcell" id="bT">${bT}</div><div class="ocell" id="bO">${bO}</div></div>`
+    ${o.bare ? '' : `<div class="ledge"></div>
+    <span class="sign f">${sign}</span><div class="tcell" id="bT">${bT}</div><div class="ocell" id="bO">${bO}</div>`}</div>`
 }
+
+/** A written digit; once a ten is opened, the old one crossed out beside the new one. */
+export const crossed = (old: number, now: number, opened: boolean, pop = false) => (opened ? `<s>${old}</s><b${pop ? ' class="pop"' : ''}>${now}</b>` : `<b>${old}</b>`)
 
 export function rowCubes(b: number) { let h = ''; for (let i = 0; i < b; i++) h += `<i class="cb o${i === 5 ? ' g5' : ''}"></i>`; return h }
 

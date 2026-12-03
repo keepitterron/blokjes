@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { answers, blankBorrow, finishRound, genRound, subPhase, type Step } from '../src/core/borrow.ts'
 import { blankSkill, grade, planSession, queueMissed, repair, startHere, type TimeEntry } from '../src/core/progress.ts'
 import { fill, gen, slip, SK, type SkillId } from '../src/core/skills.ts'
 import { hasRecord, quicker, record, timeSummary, zoom } from '../src/core/speed.ts'
@@ -177,4 +178,83 @@ it('repair keeps a known palette and falls back to the default', () => {
   expect(repair({ palette: 'unicorn' }, 'en').palette).toBe('unicorn')
   expect(repair({ palette: 'neon' }, 'en').palette).toBe('lavender')
   expect(repair(null, 'en').palette).toBe('lavender')
+})
+
+describe('borrowing workshop', () => {
+  it('levels 1 to 3 unpack one sum into its pieces', () => {
+    for (let i = 0; i < 2000; i++) {
+      const [ten, open, teen, ones, full] = genRound(1, i % 8) as [Step, Step, Step, Step, Step]
+      expect(full.kind).toBe('full')
+      expect(full.borrow).toBe(true)
+      expect(full.bo).toBeGreaterThan(full.ao)
+      expect(full.ao).toBeGreaterThanOrEqual(1)
+      expect(full.bt).toBeGreaterThanOrEqual(1)
+      expect(full.ans).toBeGreaterThan(0)
+      expect([ten.a, ten.b, ten.ans]).toEqual([10, full.bo, 10 - full.bo])
+      expect([open.a, open.b]).toEqual([full.a, 0])
+      expect([teen.a, teen.b]).toEqual([10 + full.ao, full.bo])
+      expect(teen.ans).toBe(ten.ans + full.ao)
+      expect(teen.ans).toBeLessThanOrEqual(9)
+      expect([ones.at, ones.b]).toEqual([full.at, full.bo])
+      if (ones.borrow) expect(ones.a).toBe(full.a); else expect(ones.ao).toBeGreaterThanOrEqual(ones.bo)
+      expect(ten.borrow || open.borrow || teen.borrow).toBe(false)
+    }
+  })
+  it('the first round always opens a ten; later rounds sometimes have enough ones', () => {
+    for (let i = 0; i < 200; i++) expect(genRound(1, 0)[3]!.borrow).toBe(true)
+    const later = Array.from({ length: 600 }, () => genRound(2, 3)[3]!.borrow)
+    expect(later).toContain(true)
+    expect(later).toContain(false)
+  })
+  it('tens stay small for the first rounds', () => {
+    for (let i = 0; i < 500; i++) expect(genRound(1, 3)[4]!.at).toBeLessThanOrEqual(4)
+  })
+  it('level 4 is three whole sums, exactly one with enough ones', () => {
+    for (let i = 0; i < 1000; i++) {
+      const r = genRound(4, 6)
+      expect(r.map(s => s.kind)).toEqual(['full', 'full', 'full'])
+      expect(r.filter(s => !s.borrow)).toHaveLength(1)
+      for (const s of r) { expect(s.ans).toBeGreaterThan(0); expect(s.bt).toBeGreaterThanOrEqual(1); expect(s.borrow).toBe(s.bo > s.ao) }
+    }
+  })
+  it('answers: ones before tens, and the opened number as tens then ones', () => {
+    const [ten, open, teen, , full] = genRound(1, 0, () => 0.5) as [Step, Step, Step, Step, Step]
+    expect(answers(ten)).toEqual([{ k: 'o', want: ten.ans }])
+    expect(answers(teen)).toEqual([{ k: 'o', want: teen.ans }])
+    expect(answers(open)).toEqual([{ k: 't', want: open.at - 1 }, { k: 'o', want: open.ao + 10 }])
+    expect(answers(full)).toEqual([{ k: 'o', want: full.ans % 10 }, { k: 't', want: Math.floor(full.ans / 10) }])
+  })
+  it('two smooth rounds move up a level, and nothing moves down', () => {
+    const b = blankBorrow()
+    expect(finishRound(b, true)).toBe(false)
+    expect(finishRound(b, false)).toBe(false)
+    expect(b).toEqual({ level: 1, smooth: 1, rounds: 2 })
+    expect(finishRound(b, true)).toBe(true)
+    expect(b).toEqual({ level: 2, smooth: 0, rounds: 3 })
+    b.level = 4
+    expect(finishRound(b, true)).toBe(false)
+    expect(finishRound(b, true)).toBe(false)
+    expect(b.level).toBe(4)
+  })
+  it('subPhase walks 25 − 17: open, take 7 in one go, join, then the ten', () => {
+    const s = { frames: [5], takenO: 0, takenT: 0 }
+    expect(subPhase(s, 7, 1, true)).toBe('open')
+    s.frames = [5, 10]
+    expect(subPhase(s, 7, 1, true)).toBe('group')
+    s.frames = [5, 3]; s.takenO = 7
+    expect(subPhase(s, 7, 1, true)).toBe('join')
+    s.frames = [8]
+    expect(subPhase(s, 7, 1, true)).toBe('tens')
+    s.takenT = 1
+    expect(subPhase(s, 7, 1, true)).toBe('done')
+  })
+  it('subPhase takes ones one at a time when no ten is opened', () => {
+    expect(subPhase({ frames: [8], takenO: 1, takenT: 0 }, 3, 2, false)).toBe('ones')
+    expect(subPhase({ frames: [5], takenO: 3, takenT: 0 }, 3, 2, false)).toBe('tens')
+  })
+  it('repair adds the workshop to older saves and keeps stored levels', () => {
+    expect(repair({ lang: 'nl', skills: { sub2: { stage: 2 } } }, 'en').borrow).toEqual({ level: 1, smooth: 0, rounds: 0 })
+    expect(repair({ borrow: { level: 3, smooth: 1, rounds: 9 } }, 'en').borrow).toEqual({ level: 3, smooth: 1, rounds: 9 })
+    expect(repair({ borrow: { level: 7, smooth: 'x' } }, 'en').borrow).toEqual({ level: 1, smooth: 0, rounds: 0 })
+  })
 })

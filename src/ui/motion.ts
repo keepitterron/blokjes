@@ -42,7 +42,7 @@ export function fly(src: Element | null, dest: Element | null, html: string, o: 
 export function landAt(pt: Pt | null | undefined) {
   if (!pt || REDUCE) return
   const t = document.elementFromPoint(pt.x, pt.y)?.closest('.cb,.bar,.acells')
-  if (t?.closest('#tray')) { t.classList.remove('land', 'pop'); void (t as HTMLElement).offsetWidth; t.classList.add('land') }
+  if (t?.closest('.tray')) { t.classList.remove('land', 'pop'); void (t as HTMLElement).offsetWidth; t.classList.add('land') }
 }
 
 export function burst(pt: Pt | null | undefined, colors: string[], n = 12, dist = 40) {
@@ -72,11 +72,11 @@ export function popConfetti(pt: Pt | null) {
 }
 
 /** Right answer: confetti from the cells and a ripple-hop across the tray. */
-export function cheer() {
-  const cells = q('#eq .cells')
+export function cheer(root: HTMLElement = $('#session')) {
+  const cells = root.querySelector('.eq .cells')
   if (cells) { const c = center(cells); popConfetti(c); burst(c, ['var(--sun)', '#FFFFFF', 'var(--go)'], 10, 46) }
   if (REDUCE) return
-  ;[...$('#tray').querySelectorAll('.cb:not(.ph),.bar:not(.ghost),.bowl')].slice(0, 80).forEach((e, i) =>
+  ;[...root.querySelectorAll('.tray .cb:not(.ph),.tray .bar:not(.ghost),.tray .bowl')].slice(0, 80).forEach((e, i) =>
     e.animate([{ transform: 'none' }, { transform: 'translateY(-8px) scale(1.06)', offset: 0.4 }, { transform: 'none' }], { duration: 420, delay: i * 14, easing: 'ease-out' }))
 }
 

@@ -122,9 +122,9 @@
 
 /* Sticker palettes: anything that sits straight on the page gets a card sticker, so text never runs over the art. */
 :root:is([data-palette="squiggles"],[data-palette="sprinkles"],[data-palette="fruit"],[data-palette="galaxy"]){
-  & :is(.brand,.hero,#home>.today,.week,.path li,.swatches,.gcard,.notes li,.prog,.slabel,.eq,.msg,.backrow,.gintro,#done>h1,#done>p){
+  & :is(.brand,.hero,#home>.today,.week,.path li,.swatches,.gcard,.notes li,.prog,.slabel,.eq,.msg,.backrow,.gintro,#done>h1,#done>p,.bend>h1,.bend>p){
     background:var(--card);border:3px solid var(--line);box-shadow:4px 4px 0 var(--pop)}
-  & :is(.brand,.hero,.week,.swatches,.slabel,.eq,.backrow,.gintro,#done>h1,#done>p){width:fit-content;max-width:100%}
+  & :is(.brand,.hero,.week,.swatches,.slabel,.eq,.backrow,.gintro,#done>h1,#done>p,.bend>h1,.bend>p){width:fit-content;max-width:100%}
   & .hero{border-radius:28px;padding:12px 22px 12px 12px}
   & .brand{border-radius:14px;padding:3px 12px 3px 8px}
   & .week{border-radius:18px;padding:8px 14px 12px;gap:6px}
@@ -142,8 +142,9 @@
   & .msg{border-radius:16px;padding:8px 12px}
   & .backrow{padding:6px 16px 6px 6px;border-radius:18px}
   & .gintro{padding:8px 14px;border-radius:16px}
-  & :is(#done>h1,#done>p){margin-inline:auto;padding:4px 16px;border-radius:16px}
-  & #done>h1{margin-bottom:12px}
+  & :is(#done>h1,#done>p,.bend>h1,.bend>p){margin-inline:auto;padding:4px 16px;border-radius:16px}
+  & :is(#done,.bend)>h1{margin-bottom:12px}
+  & .card{border:2.5px solid var(--line)}
   & :is(.icon-btn,.seg,.dogwrap,.opt,.day,.bubble,.sw){border:2.5px solid var(--line)}
   & .seg button[aria-pressed="true"]{background:var(--line);color:var(--line-ink,var(--card))}
   & .home-foot .link{background:var(--card);border-radius:999px;padding:4px 14px;color:var(--ink)}

@@ -21,6 +21,8 @@ const en = {
   hTakeOnes:(n:number)=>`Take away ${n} ${n===1?'one':'ones'}: tap them to move them down.`,
   hBreak:'Not enough ones? Tap a ten to open it into a ten-frame.',
   hEnough:'You have enough ones. Take those first.',
+  hGroup:(n:number)=>`Take away ${n} ${n===1?'one':'ones'} in one go: tap the glowing ten-frame.`,
+  hJoin:(k:number,o:number,n:number)=>`10 − ${n} = ${k}. Tap the ${k} to put ${k===1?'it':'them'} with the ${o}.`,
   hTakeTens:(n:number)=>`Now take away ${n} ${n===1?'ten':'tens'}: tap them.`,
   hRows:(a:number,b:number)=>`Tap the row at the bottom to build ${a} rows of ${b}.`,hRowsDone:'Count them up. The numbers on the side can help.',hTooMany:'That’s too many rows. Tap the last row to take it off.',
   hShare:(a:number,d:number)=>`Tap the blocks to share ${a} fairly between ${d} bowls.`,hShareDone:'How many are in each bowl?',
@@ -41,7 +43,38 @@ const en = {
   slips:{carry:'forgetting the carried ten',flip:'taking the smaller ones digit from the bigger one',keep:'forgetting the ten that was opened',added:'adding instead of multiplying',other:'other slips'},
   mostSlip:(s:string,n:number)=>`Most common slip: ${s} (${n} ${n===1?'time':'times'}).`,
   days:['M','T','W','T','F','S','S'],woof:['Woof!','Bau!','Woef!','Wof?'],sound:'Sound',quit:'Stop for now',
-  palette:'Colours',palettes:{lavender:'Lavender',pink:'Pink',unicorn:'Unicorn',squiggles:'Squiggles',sprinkles:'Sprinkles',fruit:'Fruit salad',galaxy:'Galaxy'}
+  palette:'Colours',palettes:{lavender:'Lavender',pink:'Pink',unicorn:'Unicorn',squiggles:'Squiggles',sprinkles:'Sprinkles',fruit:'Fruit salad',galaxy:'Galaxy'},
+  // The borrowing workshop.
+  bw:{
+    title:'Borrowing, step by step',meta:'One sum, taken apart into small steps. About 3 minutes.',start:'Start',
+    levels:['Build','Picture','Numbers','Teach Spartacus'],
+    steps:{ten:'Friends of ten',open:'Same number, new shape',teen:'Taking from the ten',ones:'Opening a ten',full:'The whole sum'},
+    total:'in all',
+    ask:(o:number,n:number)=>`There are ${o} ones and ${n} have to go. Are there enough?`,yes:'Enough',no:'Not enough',
+    askShort:(o:number,n:number)=>`Look again: ${o} ones, and ${n} have to go.`,
+    askFits:(o:number,n:number)=>`Count them: ${o} ones, and ${n} have to go. That fits.`,
+    openTry:(a:number)=>`This is ${a}. Tap a ten to open it and watch the numbers.`,
+    howTens:'How many tens are there now?',howOnes:'And how many ones?',
+    leftOnes:'How many ones are left?',leftTens:'How many tens are left?',left:'How many are left?',
+    sumOnes:(k:number,o:number)=>`${k} + ${o}: how many ones is that?`,
+    moveFirst:'Move the blocks first.',count:'Count the blocks that are left.',useBlocks:'Let’s do this one with the blocks.',
+    noNeed:'There are enough ones, so no ten to open.',
+    picOpen:'Picture opening one ten. How many tens and ones are there then?',
+    num:'Tap the tens digit to open a ten, then write the answer. Ones first.',
+    teach:'Spartacus is stuck. What should he do now?',teachWrite:'Now write the answer for him. Ones first.',
+    cards:{open:'Open a ten',ones:'Take the ones',tens:'Take the tens'},
+    cShort:(o:number,n:number)=>`He can’t: ${o} ones, and ${n} have to go. What comes first?`,
+    cEnough:'He has enough ones.',cOnesDone:'The ones are done. What is left to take?',
+    pTen:(n:number,k:number)=>`Yes! 10 − ${n} = ${k}.`,
+    pOpen:(a:number,t:number,o:number)=>`Still ${a}: ${t} ${t===1?'ten':'tens'} and ${o} ones.`,
+    pTeen:(a:number,n:number,r:number)=>`${a} − ${n} = ${r}. You took the ${n} out of the ten.`,
+    pBorrow:(a:number,b:number,r:number)=>`${a} − ${b} = ${r}. You opened a ten to get there.`,
+    pPlain:(a:number,b:number,r:number)=>`${a} − ${b} = ${r}. Enough ones, so no ten to open.`,
+    pTeach:(a:number,b:number,r:number)=>`${a} − ${b} = ${r}. Spartacus gets it now.`,
+    endTitle:'Round done',endLine:(a:number,b:number)=>`You took ${a} − ${b} apart and put it back together.`,endTeach:'You showed Spartacus every step.',
+    endLevel:(g:string)=>`Next time: ${g}.`,
+    grown:(g:string,n:number)=>`Level: ${g}. ${n} ${n===1?'round':'rounds'} so far. Two rounds without a slip move up a level; nothing moves down.`
+  }
 }
 
 const nl: typeof en = {
@@ -66,6 +99,8 @@ const nl: typeof en = {
   hTakeOnes:(n:number)=>`Haal er ${n} ${n===1?'eenheid':'eenheden'} af: tik erop om ze naar beneden te schuiven.`,
   hBreak:'Te weinig eenheden? Tik op een tiental om het in te wisselen voor een tienveld.',
   hEnough:'Je hebt genoeg eenheden. Haal die eerst weg.',
+  hGroup:(n:number)=>`Haal er ${n} ${n===1?'eenheid':'eenheden'} in één keer af: tik op het oplichtende tienveld.`,
+  hJoin:(k:number,o:number,n:number)=>`10 − ${n} = ${k}. Tik op de ${k} om ${k===1?'hem':'ze'} bij de ${o} te leggen.`,
   hTakeTens:(n:number)=>`Haal er nu ${n} ${n===1?'tiental':'tientallen'} af: tik erop.`,
   hRows:(a:number,b:number)=>`Tik op de rij onderaan om ${a} rijen van ${b} te bouwen.`,hRowsDone:'Tel ze op. De getallen ernaast helpen je.',hTooMany:'Dat zijn te veel rijen. Tik op de laatste rij om hem weg te halen.',
   hShare:(a:number,d:number)=>`Tik op de blokjes om ${a} eerlijk te verdelen over ${d} bakjes.`,hShareDone:'Hoeveel zitten er in elk bakje?',
@@ -86,7 +121,37 @@ const nl: typeof en = {
   slips:{carry:'het extra tiental vergeten',flip:'de kleinste eenheid van de grootste afhalen',keep:'vergeten dat er een tiental is ingewisseld',added:'optellen in plaats van keer',other:'andere foutjes'},
   mostSlip:(s:string,n:number)=>`Meest voorkomende foutje: ${s} (${n} keer).`,
   days:['M','D','W','D','V','Z','Z'],woof:['Woef!','Bau!','Woof!','Wof?'],sound:'Geluid',quit:'Stoppen',
-  palette:'Kleuren',palettes:{lavender:'Lavendel',pink:'Roze',unicorn:'Eenhoorn',squiggles:'Kronkels',sprinkles:'Hagelslag',fruit:'Fruitsalade',galaxy:'Sterrenstelsel'}
+  palette:'Kleuren',palettes:{lavender:'Lavendel',pink:'Roze',unicorn:'Eenhoorn',squiggles:'Kronkels',sprinkles:'Hagelslag',fruit:'Fruitsalade',galaxy:'Sterrenstelsel'},
+  bw:{
+    title:'Inwisselen, stap voor stap',meta:'Eén som, in kleine stapjes uit elkaar gehaald. Ongeveer 3 minuten.',start:'Beginnen',
+    levels:['Bouwen','Plaatje','Getallen','Leg het uit aan Spartacus'],
+    steps:{ten:'Verliefde harten',open:'Hetzelfde getal, anders gelegd',teen:'Van het tiental afhalen',ones:'Een tiental inwisselen',full:'De hele som'},
+    total:'samen',
+    ask:(o:number,n:number)=>`Er zijn ${o} eenheden en er moeten er ${n} af. Zijn het er genoeg?`,yes:'Genoeg',no:'Te weinig',
+    askShort:(o:number,n:number)=>`Kijk nog eens: ${o} eenheden, en er moeten er ${n} af.`,
+    askFits:(o:number,n:number)=>`Tel ze maar: ${o} eenheden, en er moeten er ${n} af. Dat past.`,
+    openTry:(a:number)=>`Dit is ${a}. Tik op een tiental om het in te wisselen en kijk naar de getallen.`,
+    howTens:'Hoeveel tientallen zijn er nu?',howOnes:'En hoeveel eenheden?',
+    leftOnes:'Hoeveel eenheden blijven er over?',leftTens:'Hoeveel tientallen blijven er over?',left:'Hoeveel blijven er over?',
+    sumOnes:(k:number,o:number)=>`${k} + ${o}: hoeveel eenheden is dat?`,
+    moveFirst:'Verschuif eerst de blokjes.',count:'Tel de blokjes die over zijn.',useBlocks:'Deze doen we met de blokjes.',
+    noNeed:'Er zijn genoeg eenheden, dus je hoeft geen tiental in te wisselen.',
+    picOpen:'Stel je voor dat je één tiental inwisselt. Hoeveel tientallen en eenheden zijn er dan?',
+    num:'Tik op het cijfer van de tientallen om een tiental in te wisselen en schrijf dan het antwoord op. Eerst de eenheden.',
+    teach:'Spartacus weet het niet meer. Wat moet hij nu doen?',teachWrite:'Schrijf nu het antwoord voor hem op. Eerst de eenheden.',
+    cards:{open:'Tiental inwisselen',ones:'Eenheden eraf',tens:'Tientallen eraf'},
+    cShort:(o:number,n:number)=>`Dat lukt niet: ${o} eenheden, en er moeten er ${n} af. Wat komt eerst?`,
+    cEnough:'Hij heeft genoeg eenheden.',cOnesDone:'De eenheden zijn klaar. Wat moet er nog af?',
+    pTen:(n:number,k:number)=>`Ja! 10 − ${n} = ${k}.`,
+    pOpen:(a:number,t:number,o:number)=>`Nog steeds ${a}: ${t} ${t===1?'tiental':'tientallen'} en ${o} eenheden.`,
+    pTeen:(a:number,n:number,r:number)=>`${a} − ${n} = ${r}. Je haalde de ${n} uit het tiental.`,
+    pBorrow:(a:number,b:number,r:number)=>`${a} − ${b} = ${r}. Daarvoor wisselde je een tiental in.`,
+    pPlain:(a:number,b:number,r:number)=>`${a} − ${b} = ${r}. Genoeg eenheden, dus geen tiental inwisselen.`,
+    pTeach:(a:number,b:number,r:number)=>`${a} − ${b} = ${r}. Nu snapt Spartacus het.`,
+    endTitle:'Rondje klaar',endLine:(a:number,b:number)=>`Je hebt ${a} − ${b} uit elkaar gehaald en weer in elkaar gezet.`,endTeach:'Je hebt Spartacus elke stap laten zien.',
+    endLevel:(g:string)=>`Volgende keer: ${g}.`,
+    grown:(g:string,n:number)=>`Niveau: ${g}. ${n} ${n===1?'rondje':'rondjes'} tot nu toe. Na twee rondjes zonder foutje gaat ze een niveau omhoog; terug gaat ze nooit.`
+  }
 }
 
 export const T = { en, nl }

@@ -2,6 +2,7 @@ import { currentSkill, iso, PALETTES } from '../core/progress.ts'
 import { SK } from '../core/skills.ts'
 import { hasRecord, quicker } from '../core/speed.ts'
 import { L, S, save } from '../store.ts'
+import { startBorrow } from './borrow.ts'
 import { $, qa, show } from './dom.ts'
 import { dogSVG, mood, petDog } from './dog.ts'
 import { renderGrown } from './grown.ts'
@@ -30,11 +31,14 @@ export function renderHome() {
     <div class="hero"><div class="dogwrap dog" id="hdog">${dogSVG()}</div><div><h1>${l.hello}</h1><p>${l.helloSub}</p></div></div>
     <div class="today"><div><h2>${doneToday ? l.doneTodayTitle : l.todayTitle}</h2><p>${doneToday ? l.doneTodayMeta : l.todayMeta}</p></div>
       <div class="acts"><button class="btn${doneToday ? ' quiet' : ''}" id="startBtn">${doneToday ? l.again : l.start}</button></div></div>
+    <div class="today work"><div><h2>${l.bw.title}</h2><p>${l.bw.meta}</p><div class="pips">${l.bw.levels.map((g, i) => `<span class="pip${S.borrow.level > i ? ' on' : ''}">${g}</span>`).join('')}</div></div>
+      <div class="acts"><button class="btn quiet" id="borrowBtn">${l.bw.start}</button></div></div>
     <div class="week"><span class="lbl">${l.week}</span>${week}</div>
     <h2>${l.path}</h2><ol class="path">${path}</ol>
     <div class="colours"><h2>${l.palette}</h2><div class="swatches">${sw}</div></div>
     <div class="home-foot"><button class="link" id="toGrown">${l.grown}</button></div>`
   $('#startBtn').addEventListener('click', () => { SND.tap(); startSession() })
+  $('#borrowBtn').addEventListener('click', () => { SND.tap(); startBorrow() })
   $('#toGrown').addEventListener('click', () => { show('grown'); renderGrown() })
   const hd = $('#hdog'); hd.addEventListener('click', () => petDog(hd))
   for (const b of qa('[data-sw]')) b.addEventListener('click', () => {

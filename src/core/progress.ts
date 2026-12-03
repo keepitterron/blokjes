@@ -1,3 +1,4 @@
+import { blankBorrow, repairBorrow, type BorrowState } from './borrow.ts'
 import { pick, SK, type Problem, type Rand, type SkillId, type Slip } from './skills.ts'
 
 export type Lang = 'en' | 'nl'
@@ -29,6 +30,7 @@ export interface Data {
   days: string[]
   missed: Problem[]
   times: Partial<Record<SkillId, TimeEntry[]>>
+  borrow: BorrowState
 }
 
 export const blankSkill = (): SkillState => ({ stage: 1, streak: 0, wrongRun: 0, mastered: false, seen: 0, first: 0, err: {} })
@@ -47,6 +49,7 @@ export function repair(raw: unknown, defaultLang: Lang): Data {
     days: Array.isArray(d['days']) ? d['days'] : [],
     missed: Array.isArray(d['missed']) ? d['missed'] : [],
     times: isObj(d['times']) ? d['times'] : {},
+    borrow: repairBorrow(d['borrow']),
   }
 }
 
@@ -134,4 +137,5 @@ export function resetProgress(d: Data) {
   d.days = []
   d.missed = []
   d.times = {}
+  d.borrow = blankBorrow()
 }

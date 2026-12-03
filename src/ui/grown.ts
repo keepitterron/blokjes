@@ -34,7 +34,7 @@ export function renderGrown() {
   }).join('')
   $('#grown').innerHTML = `<div class="backrow"><button class="icon-btn" id="gback" aria-label="${l.backHome}">${ICON.back}</button><h1>${l.grownTitle}</h1></div>
     <p class="gintro">${l.grownIntro}</p>
-    <div class="glist">${cards}</div>
+    <div class="glist">${cards}<div class="gcard"><span class="opt f">−</span><div class="gtext"><div class="pname">${l.bw.title}</div><p>${l.bw.grown(l.bw.levels[S.borrow.level - 1]!, S.borrow.rounds)}</p></div></div></div>
     <button class="btn quiet sm danger" id="resetBtn">${l.reset}</button>`
   $('#gback').addEventListener('click', () => { show('home'); renderHome() })
   for (const b of qa('[data-here]')) b.addEventListener('click', () => confirmTap(b, () => { startHere(S, b.dataset['here'] as SkillId); save(); renderGrown() }))

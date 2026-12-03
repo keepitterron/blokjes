@@ -2,6 +2,7 @@ import './style.css'
 import './themes.css'
 import { L, S, save } from './store.ts'
 import { $, nav } from './ui/dom.ts'
+import { initBorrow, renderStep } from './ui/borrow.ts'
 import { renderDone } from './ui/done.ts'
 import { renderGrown } from './ui/grown.ts'
 import { renderHome } from './ui/home.ts'
@@ -25,6 +26,7 @@ function rerender() {
   if (nav.screen === 'home') renderHome()
   else if (nav.screen === 'grown') renderGrown()
   else if (nav.screen === 'session') renderProblem()
+  else if (nav.screen === 'borrow') renderStep()
   else renderDone(false)
 }
 
@@ -34,6 +36,7 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-lang]')) {
 $('#soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); renderHeader(); SND.tap() })
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', applyPalette)
 initSession()
+initBorrow()
 applyPalette()
 renderHeader()
 renderHome()
