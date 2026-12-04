@@ -127,7 +127,7 @@ const nl: typeof en = {
   bw:{
     title:'Inwisselen, stap voor stap',meta:'Eén som, in kleine stapjes uit elkaar gehaald. Ongeveer 3 minuten.',start:'Beginnen',
     levels:['Bouwen','Plaatje','Getallen','Leg het uit aan Spartacus'],
-    steps:{ten:'Verliefde harten',open:'Hetzelfde getal, anders gelegd',teen:'Van het tiental afhalen',ones:'Een tiental inwisselen',full:'De hele som'},
+    steps:{ten:'Vriendjes van tien',open:'Hetzelfde getal, anders gelegd',teen:'Van het tiental afhalen',ones:'Een tiental inwisselen',full:'De hele som'},
     total:'samen',
     ask:(o:number,n:number)=>`Er zijn ${o} eenheden en er moeten er ${n} af. Zijn het er genoeg?`,yes:'Genoeg',no:'Te weinig',
     askShort:(o:number,n:number)=>`Kijk nog eens: ${o} eenheden, en er moeten er ${n} af.`,

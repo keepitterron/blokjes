@@ -22,7 +22,7 @@ interface Build {
   busy: boolean; locked: boolean; bone: boolean; view: View
   tens: number; frames: number[]; sT: number; sO: number; takenO: number; takenT: number
   rows: number; pile: number; bowls: number[]
-  popBar?: boolean; popRow?: boolean; popBowl?: boolean; unfold?: number | undefined
+  popBar?: boolean; popRow?: boolean; popBowl?: boolean; unfold?: number | undefined; freshO?: number | undefined; freshT?: number | undefined
 }
 
 /** A record set this session: the best it beat when first broken, and the newest time. */
@@ -111,7 +111,7 @@ function buildHTML() {
     return matPV('−',
       barsHTML(ps.tens, { act: 'aten', pop: !!ps.popBar }),
       framesHTML(ps.frames, { act: 'aone', hot: ph === 'group' || ph === 'join' ? { fi: ps.frames.length - 1, act: ph } : undefined, ghost: ph === 'open', unfold: ps.unfold, bone: ps.bone }),
-      trackTens(P.bt, ps.takenT), trackFrame(P.bo, ps.takenO))
+      trackTens(P.bt, ps.takenT, ps.freshT), trackFrame(P.bo, ps.takenO, ps.freshO))
   }
   if (P.op === '×') return mulHTML(ps.rows, P.a, P.b, { build: true, labels: true, pop: !!ps.popRow })
   return divHTML(ps.pile, ps.bowls, { build: true, pop: !!ps.popBowl })
@@ -123,7 +123,7 @@ function renderTray() {
   if (ps.view === 'hidden') tray.innerHTML = `<button class="btn quiet show-btn" data-act="show">${ICON.eye}${L().showMe}</button>`
   else if (ps.view === 'pic' || ps.view === 'shown') tray.innerHTML = `<div class="pic${ps.view === 'shown' ? ' nofr' : ''}">${staticHTML()}</div>`
   else tray.innerHTML = buildHTML()
-  ps.popBar = ps.popRow = ps.popBowl = false; ps.unfold = undefined
+  ps.popBar = ps.popRow = ps.popBowl = false; ps.unfold = ps.freshO = ps.freshT = undefined
 }
 
 function setMsg(html: string, cls?: string) {

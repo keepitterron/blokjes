@@ -3,9 +3,12 @@ import { BAR, CUBE } from './blocks.ts'
 import { burst, center, fly, GREENS, landAt, REDUCE, wait } from './motion.ts'
 import { SND } from './sound.ts'
 
-export interface SubState { locked: boolean; tens: number; frames: number[]; takenO: number; takenT: number; unfold?: number | undefined }
+export interface SubState { locked: boolean; tens: number; frames: number[]; takenO: number; takenT: number; unfold?: number | undefined; freshO?: number | undefined; freshT?: number | undefined }
 /** root: the tray. cur: the live state, so a move can tell if the sum changed mid-flight. */
 export interface SubCtx { readonly root: HTMLElement; cur: () => SubState; render: () => void }
+
+/** A cube that landed before the rest of its group stays in its slot until the tray redraws. */
+const settle = (c: SubCtx, s: SubState, slot: HTMLElement | undefined) => { if (slot && c.cur() === s) slot.innerHTML = CUBE }
 
 const one = (c: SubCtx, s: string) => c.root.querySelector<HTMLElement>(s)
 const all = (c: SubCtx, s: string) => [...c.root.querySelectorAll<HTMLElement>(s)]
@@ -16,7 +19,7 @@ export async function takeOne(c: SubCtx, el?: HTMLElement) {
   const fi = Number(src.dataset['fi']), dest = one(c, '#tkO'), pt = dest && center(dest)
   await fly(src, dest, CUBE, { fast: s.locked }); if (c.cur() !== s) return
   s.frames[fi]!--; if (s.frames[fi] === 0 && s.frames.length > 1) s.frames.splice(fi, 1)
-  s.takenO++; SND.pop(); c.render(); landAt(pt)
+  s.freshO = s.takenO++; SND.pop(); c.render(); landAt(pt)
 }
 
 export async function openTen(c: SubCtx, el?: HTMLElement) {
@@ -39,11 +42,11 @@ export async function takeGroup(c: SubCtx, n: number) {
   if (n <= 0 || cubes.length < n) return
   const pts = dests.map(center)
   SND.tap()
-  await Promise.all(cubes.map((cb, i) => wait(REDUCE ? 0 : i * (s.locked ? 30 : 60)).then(() => fly(cb, dests[i] ?? null, CUBE, { fast: s.locked }))))
+  await Promise.all(cubes.map((cb, i) => wait(REDUCE ? 0 : i * (s.locked ? 30 : 60)).then(() => fly(cb, dests[i] ?? null, CUBE, { fast: s.locked })).then(() => settle(c, s, dests[i]))))
   if (c.cur() !== s) return
   s.frames[fi] = (s.frames[fi] ?? 0) - n
   if (s.frames[fi] === 0 && s.frames.length > 1) s.frames.splice(fi, 1)
-  s.takenO += n; SND.pop(); c.render(); pts.forEach(landAt)
+  s.freshO = s.takenO; s.takenO += n; SND.pop(); c.render(); pts.forEach(landAt)
 }
 
 /** Puts the ones left in the opened ten with the loose ones. */
@@ -52,7 +55,7 @@ export async function joinOnes(c: SubCtx) {
   const cubes = all(c, `#aO .frame[data-fi="${fi}"] .cb`), slots = all(c, '#aO .frame[data-fi="0"] .sl:empty')
   const pts = cubes.map((_, i) => { const d = slots[i]; return d ? center(d) : null })
   SND.tap()
-  await Promise.all(cubes.map((cb, i) => wait(REDUCE ? 0 : i * (s.locked ? 30 : 70)).then(() => fly(cb, slots[i] ?? null, CUBE, { fast: s.locked }))))
+  await Promise.all(cubes.map((cb, i) => wait(REDUCE ? 0 : i * (s.locked ? 30 : 70)).then(() => fly(cb, slots[i] ?? null, CUBE, { fast: s.locked })).then(() => settle(c, s, slots[i]))))
   if (c.cur() !== s) return
   s.frames = [(s.frames[0] ?? 0) + (s.frames[fi] ?? 0)]
   SND.snap(); c.render(); pts.forEach(landAt)
@@ -63,5 +66,5 @@ export async function takeTen(c: SubCtx, el?: HTMLElement) {
   const src = el ?? all(c, '#aT [data-act="aten"]').pop(); if (!src) return
   const dest = one(c, '#tkT'), pt = dest && center(dest)
   await fly(src, dest, BAR, { fast: s.locked }); if (c.cur() !== s) return
-  s.tens--; s.takenT++; SND.pop(); c.render(); landAt(pt)
+  s.tens--; s.freshT = s.takenT++; SND.pop(); c.render(); landAt(pt)
 }

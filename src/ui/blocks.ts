@@ -34,22 +34,22 @@ export function framesHTML(frames: number[], o: FrameOpts = {}) {
   return h
 }
 
-/** Take-away targets for ones; #tkO marks the next one. Blocks already taken away are faded. */
-export function trackFrame(n: number, taken: number) {
+/** Take-away targets for ones; #tkO marks the next one. Blocks already taken away are faded; those from fresh on just landed, so they fade in place. */
+export function trackFrame(n: number, taken: number, fresh = taken) {
   if (n === 0) return ''
   let h = '<div class="frame track">'
   for (let i = 0; i < 10; i++) {
     if (i >= n) h += '<span class="sl off"></span>'
-    else if (i < taken) h += '<span class="sl"><i class="cb o gone"></i></span>'
+    else if (i < taken) h += `<span class="sl"><i class="cb o gone${i >= fresh ? ' fresh' : ''}"></i></span>`
     else h += `<span class="sl tgt"${i === taken ? ' id="tkO"' : ''}></span>`
   }
   return h + '</div>'
 }
 
 /** Take-away targets for tens; #tkT marks the next one. */
-export function trackTens(n: number, taken: number) {
+export function trackTens(n: number, taken: number, fresh = taken) {
   let h = ''
-  for (let i = 0; i < n; i++) h += i < taken ? `<i class="bar gone${i === 5 ? ' g5' : ''}"></i>` : `<i class="bar ghost${i === 5 ? ' g5' : ''}"${i === taken ? ' id="tkT"' : ''}></i>`
+  for (let i = 0; i < n; i++) h += i < taken ? `<i class="bar gone${i >= fresh ? ' fresh' : ''}${i === 5 ? ' g5' : ''}"></i>` : `<i class="bar ghost${i === 5 ? ' g5' : ''}"${i === taken ? ' id="tkT"' : ''}></i>`
   return h
 }
 

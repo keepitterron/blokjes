@@ -123,14 +123,14 @@ function trayHTML() {
   return total + matPV('−',
     barsHTML(ps.tens, live ? { act: 'aten' } : {}),
     framesHTML(ps.frames, { ...(live ? { act: 'aone' } : {}), hot, ghost: live && ph === 'open', unfold: ps.unfold }),
-    trackTens(P.bt, ps.takenT), trackFrame(P.bo, ps.takenO), mo)
+    trackTens(P.bt, ps.takenT, ps.freshT), trackFrame(P.bo, ps.takenO, ps.freshO), mo)
 }
 
 function renderTray() {
   const tray = $('#btray')
   tray.classList.toggle('compact', view === 'num' && lone())
   tray.innerHTML = trayHTML()
-  ps.unfold = undefined; justOpened = false
+  ps.unfold = ps.freshO = ps.freshT = undefined; justOpened = false
 }
 
 function setMsg(html: string, cls?: string) {

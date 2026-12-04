@@ -59,7 +59,7 @@ A separate module for taking away with borrowing, opened from its own card on th
 
 | Step | Example | What it isolates |
 |---|---|---|
-| Friends of ten (*verliefde harten*) | 10 − 7 | The fact the method leans on |
+| Friends of ten (*vriendjes van tien*) | 10 − 7 | The fact the method leans on |
 | Same number, new shape | 25 = 1 ten and 15 ones | Opening a ten changes the shape, not the amount |
 | Taking from the ten | 15 − 7 | The 7 come out of the ten; the 3 left join the 5 |
 | Opening a ten | 25 − 7 | Deciding to open, then the same moves |
