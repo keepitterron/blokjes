@@ -5,10 +5,12 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: '/blokjes/',
   build: { target: 'es2024' },
+  define: { __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'script-defer',
+      // New versions wait for the Update button (src/ui/update.ts), so they never swap mid-sum.
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Blokjes',

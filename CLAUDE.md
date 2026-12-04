@@ -14,7 +14,7 @@ Node 24 (`.nvmrc`), npm, Vite 8, TypeScript 7 (strict, `noUncheckedIndexedAccess
 - `src/store.ts`: the single saved state `S` in localStorage `blokjes-v1`, plus `L()` for the current strings.
 - `src/i18n.ts`: en/nl strings. Dutch uses school terms (T/E, overschrijden, inwisselen).
 - `src/themes.css`: all colour tokens. Palettes (lavender, pink, unicorn, squiggles) change page, accent and review colours, and may restyle surfaces and the blocks’ finish. Block colours (green ones, blue tens) and the wooden tray are fixed. Loaded after `style.css`. Steps to add one are at the top of the file.
-- `src/ui/`: screens (`home`, `session`, `borrow`, `done`, `grown`), tray markup (`blocks`), take-away moves (`submoves`), animation (`motion`), Spartacus (`dog`), `sound`.
+- `src/ui/`: screens (`home`, `session`, `borrow`, `done`, `grown`), tray markup (`blocks`), take-away moves (`submoves`), animation (`motion`), Spartacus (`dog`), `sound`, app updates (`update`).
 
 ## Rules
 
@@ -22,6 +22,7 @@ Node 24 (`.nvmrc`), npm, Vite 8, TypeScript 7 (strict, `noUncheckedIndexedAccess
 - Moves in `session.ts` are shared by taps and `replay()`, and bail out with `if (ps !== s) return` when the sum changes mid-flight. Keep both properties. The take-away moves live in `submoves.ts`, shared with the borrowing workshop, and bail out the same way through `c.cur() !== s`.
 - The borrowing workshop (`borrow.ts`) never marks anything wrong: no reveals, misses, slip counts, timing or dropping back.
 - No emojis; icons are inline SVG. Typographic apostrophes and quotes in visible text.
+- New versions wait for her: the service worker is in prompt mode and only swaps when she taps Update (home banner, or For grown-ups). `update.ts` checks on open, on return to the app and every 30 minutes. Keep it that way so a version never changes mid-session.
 - Honour `prefers-reduced-motion` (`REDUCE` in `motion.ts`).
 
 ## Commands

@@ -5,6 +5,7 @@ import { L, S, save, skName } from '../store.ts'
 import { $, qa, show } from './dom.ts'
 import { renderHome } from './home.ts'
 import { ICON } from './icons.ts'
+import { applyUpdate, checkUpdate, updateReady, VERSION } from './update.ts'
 
 function timeLine(id: SkillId) {
   const t = timeSummary(S.times[id] ?? [])
@@ -35,9 +36,19 @@ export function renderGrown() {
   $('#grown').innerHTML = `<div class="backrow"><button class="icon-btn" id="gback" aria-label="${l.backHome}">${ICON.back}</button><h1>${l.grownTitle}</h1></div>
     <p class="gintro">${l.grownIntro}</p>
     <div class="glist">${cards}<div class="gcard"><span class="opt f">−</span><div class="gtext"><div class="pname">${l.bw.title}</div><p>${l.bw.grown(l.bw.levels[S.borrow.level - 1]!, S.borrow.rounds)}</p></div></div></div>
+    <div class="gupd"><div><div>${l.upd.version(VERSION)}</div><div id="updMsg">${updateReady() ? l.upd.ready : ''}</div></div><button class="btn sm${updateReady() ? '' : ' quiet'}" id="updCheck">${updateReady() ? l.upd.now : l.upd.check}</button></div>
     <button class="btn quiet sm danger" id="resetBtn">${l.reset}</button>`
   $('#gback').addEventListener('click', () => { show('home'); renderHome() })
   for (const b of qa('[data-here]')) b.addEventListener('click', () => confirmTap(b, () => { startHere(S, b.dataset['here'] as SkillId); save(); renderGrown() }))
+  const ub = $<HTMLButtonElement>('#updCheck'), um = $('#updMsg')
+  ub.addEventListener('click', async () => {
+    if (updateReady()) { applyUpdate(); return }
+    ub.disabled = true; um.textContent = l.upd.checking
+    const r = await checkUpdate()
+    if (!ub.isConnected) return
+    ub.disabled = false; um.textContent = r === 'ready' ? l.upd.ready : r === 'latest' ? l.upd.latest : l.upd.offline
+    if (r === 'ready') { ub.textContent = l.upd.now; ub.classList.remove('quiet') }
+  })
   const rb = $('#resetBtn'); rb.addEventListener('click', () => confirmTap(rb, () => { resetProgress(S); save(); renderGrown() }))
 }
 

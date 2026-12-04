@@ -93,6 +93,10 @@ button{font:inherit;color:inherit}
 .swart{position:absolute;left:0;top:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0;background:var(--page-art),var(--bg)}
 .swgo{position:relative;width:30px;height:30px;border-radius:50%;background:var(--go-fill);box-shadow:0 3px 0 var(--go-edge)}
 .swname{display:block;font-size:13px;line-height:1.25;color:var(--ink2);text-align:center;margin-top:6px;max-width:72px}
+.updbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--card);border:2.5px solid var(--go);font-weight:600}
+.gupd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px;padding:12px 14px;border-radius:18px;background:var(--card);color:var(--ink2)}
+.gupd #updMsg{color:var(--ink)}
+.gupd #updMsg:empty{display:none}
 .home-foot{margin-top:26px;text-align:center}
 
 /* session */

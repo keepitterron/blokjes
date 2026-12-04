@@ -10,6 +10,7 @@ import { ICON } from './ui/icons.ts'
 import { applyPalette } from './ui/palette.ts'
 import { initSession, renderProblem } from './ui/session.ts'
 import { SND } from './ui/sound.ts'
+import { initUpdates } from './ui/update.ts'
 
 // 5 December (Sinterklaas): the ones become pepernoten.
 const now = new Date()
@@ -35,6 +36,8 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-lang]')) {
 }
 $('#soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); renderHeader(); SND.tap() })
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', applyPalette)
+// A waiting update shows on the home screen and under For grown-ups; other screens pick it up next time.
+initUpdates(() => { if (nav.screen === 'home' || nav.screen === 'grown') rerender() })
 initSession()
 initBorrow()
 applyPalette()
