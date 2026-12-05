@@ -69,6 +69,8 @@ The last two steps start with a question, “Are there enough ones?”. After th
 
 **The method.** Ones are taken from the opened ten in one go, never counted off, and the ones left over are added to the loose ones. This is the same move the daily session uses for borrowing sums.
 
+**Same size, same thing.** In the workshop a ten is ten ones joined in a row, and the ones lie in rows of ten cubes with the same spacing (a wider gap after the fifth), so one ten and ten loose ones take up exactly the same space. An opened ten flies across, lands as the joined row, and lets go of its ten ones where it lies. The blocks scale with the tray so both columns fit on a phone. The daily session keeps its upright bars and ten-frames, where single cubes need to be big enough to tap.
+
 **Written digits.** The top number is written above its blocks. When a ten is opened, the old digits are crossed out beside the new ones (2 crossed to 1, 5 crossed to 15), like the written column method. Once blocks are taken from a column, its written number fades, because it no longer counts what is there. In “Same number, new shape” a badge keeps showing the total.
 
 **Answers per column.** She writes the ones as soon as the ones are done, then takes the tens and writes those.

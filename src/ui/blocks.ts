@@ -1,18 +1,20 @@
 // Markup builders for the tray. Ones sit in ten-frames; tens are bars with a gap after the fifth.
+// In the borrowing workshop (row, rows) a ten is ten ones joined in a row, and ten loose ones lie in a row of the same size.
 import { fill } from '../core/skills.ts'
 import { L } from '../store.ts'
 import { ICON } from './icons.ts'
 
-export const CUBE = '<i class="cb o"></i>', BAR = '<i class="bar"></i>'
+export const CUBE = '<i class="cb o"></i>', BAR = '<i class="bar"></i>', ROD = '<i class="bar row"></i>'
 
 function cubeO(act: string | undefined, bone: boolean, fi?: number, style?: string) {
   return `<i class="cb o${bone ? ' bone' : ''}"${act ? ` data-act="${act}"` : ''}${fi != null ? ` data-fi="${fi}"` : ''}${style ? ` style="${style}"` : ''}>${bone ? ICON.bone : ''}</i>`
 }
 
-export function barsHTML(n: number, o: { pop?: boolean; act?: string; ghostId?: string } = {}) {
+export function barsHTML(n: number, o: { pop?: boolean; act?: string; ghostId?: string; row?: boolean } = {}) {
   let h = ''
-  for (let i = 0; i < n; i++) h += `<i class="bar${i === 5 ? ' g5' : ''}${o.pop && i === n - 1 ? ' pop' : ''}"${o.act ? ` data-act="${o.act}"` : ''}></i>`
-  if (o.ghostId) h += `<i class="bar ghost${n === 5 ? ' g5' : ''}" id="${o.ghostId}"></i>`
+  const bar = o.row ? 'bar row' : 'bar'
+  for (let i = 0; i < n; i++) h += `<i class="${bar}${i === 5 ? ' g5' : ''}${o.pop && i === n - 1 ? ' pop' : ''}"${o.act ? ` data-act="${o.act}"` : ''}></i>`
+  if (o.ghostId) h += `<i class="${bar} ghost${n === 5 ? ' g5' : ''}" id="${o.ghostId}"></i>`
   return h
 }
 
@@ -47,20 +49,21 @@ export function trackFrame(n: number, taken: number, fresh = taken) {
 }
 
 /** Take-away targets for tens; #tkT marks the next one. */
-export function trackTens(n: number, taken: number, fresh = taken) {
+export function trackTens(n: number, taken: number, fresh = taken, row = false) {
   let h = ''
-  for (let i = 0; i < n; i++) h += i < taken ? `<i class="bar gone${i >= fresh ? ' fresh' : ''}${i === 5 ? ' g5' : ''}"></i>` : `<i class="bar ghost${i === 5 ? ' g5' : ''}"${i === taken ? ' id="tkT"' : ''}></i>`
+  const bar = row ? 'bar row' : 'bar'
+  for (let i = 0; i < n; i++) h += i < taken ? `<i class="${bar} gone${i >= fresh ? ' fresh' : ''}${i === 5 ? ' g5' : ''}"></i>` : `<i class="${bar} ghost${i === 5 ? ' g5' : ''}"${i === taken ? ' id="tkT"' : ''}></i>`
   return h
 }
 
 /**
  * Place-value mat laid out like a written column sum.
  * nt: the top number written above its blocks, faded (tWas, oWas) once blocks have been taken from under it.
- * lone: no tens anywhere. bare: nothing below the ledge.
+ * lone: no tens anywhere. bare: nothing below the ledge. rows: the workshop's layout, tens and ones in rows of ten.
  */
-export function matPV(sign: string, aT: string, aO: string, bT: string, bO: string, o: { nt?: { t: string; o: string; tWas?: boolean; oWas?: boolean }; lone?: boolean; bare?: boolean } = {}) {
+export function matPV(sign: string, aT: string, aO: string, bT: string, bO: string, o: { nt?: { t: string; o: string; tWas?: boolean; oWas?: boolean }; lone?: boolean; bare?: boolean; rows?: boolean } = {}) {
   const l = L()
-  return `<div class="mat${o.lone ? ' lone' : ''}"><span></span><span class="mh t">${l.colT}</span><span class="mh o">${l.colO}</span>
+  return `<div class="mat${o.lone ? ' lone' : ''}${o.rows ? ' rows' : ''}"><span></span><span class="mh t">${l.colT}</span><span class="mh o">${l.colO}</span>
     ${o.nt ? `<span></span><span class="nt t f${o.nt.tWas ? ' was' : ''}">${o.nt.t}</span><span class="nt o f${o.nt.oWas ? ' was' : ''}">${o.nt.o}</span>` : ''}
     <span></span><div class="tcell" id="aT">${aT}</div><div class="ocell" id="aO">${aO}</div>
     ${o.bare ? '' : `<div class="ledge"></div>

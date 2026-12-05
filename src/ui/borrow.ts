@@ -3,7 +3,7 @@
 import { answers, finishRound, genRound, subPhase, type Step } from '../core/borrow.ts'
 import { iso, recordDay } from '../core/progress.ts'
 import { L, S, save } from '../store.ts'
-import { barsHTML, crossed, framesHTML, matPV, trackFrame, trackTens } from './blocks.ts'
+import { barsHTML, crossed, framesHTML, matPV, ROD, trackFrame, trackTens } from './blocks.ts'
 import { $, nav, show } from './dom.ts'
 import { dogSVG, mood, petDog } from './dog.ts'
 import { renderHome } from './home.ts'
@@ -89,9 +89,9 @@ function renderEq() {
 function renderPad() {
   const l = L(), b = l.bw, n = finished ? 'write' : need()
   const pic: Record<Card, string> = {
-    open: `<i class="bar"></i>${ICON.right}<span class="mini">${'<i class="cb o sm"></i>'.repeat(10)}</span>`,
+    open: `${ROD}${ICON.down}<span class="mini">${'<i class="cb o sm"></i>'.repeat(10)}</span>`,
     ones: `<span class="mini">${'<i class="cb o sm"></i>'.repeat(3)}</span>${ICON.down}`,
-    tens: `<i class="bar"></i>${ICON.down}`,
+    tens: `${ROD}${ICON.down}`,
   }
   $('#bpadw').innerHTML = n === 'ask'
     ? `<div class="choice"><button class="btn quiet" data-ans="yes">${b.yes}</button><button class="btn quiet" data-ans="no">${b.no}</button></div>`
@@ -104,10 +104,10 @@ function renderPad() {
 function trayHTML() {
   const l = L(), o = view !== 'pic' && opened()
   const nt = { t: lone() ? '' : crossed(P.at, P.at - 1, o, justOpened), o: crossed(onesAtStart(), onesAtStart() + 10, o, justOpened), tWas: view !== 'pic' && ps.takenT > 0, oWas: view !== 'pic' && ps.takenO > 0 }
-  const mo = { nt, lone: lone(), bare: P.kind === 'open' }
+  const mo = { nt, lone: lone(), bare: P.kind === 'open', rows: true }
   if (view === 'pic') {
     const s = initTray()
-    return `<div class="pic">${matPV('−', barsHTML(s.tens), framesHTML(s.frames), trackTens(P.bt, 0), trackFrame(P.bo, 0), mo)}</div>`
+    return `<div class="pic">${matPV('−', barsHTML(s.tens, { row: true }), framesHTML(s.frames), trackTens(P.bt, 0, 0, true), trackFrame(P.bo, 0), mo)}</div>`
   }
   if (view === 'num') {
     const showBtn = `<button class="btn quiet sm show-btn" data-act="show">${ICON.eye}${l.showMe}</button>`
@@ -121,9 +121,9 @@ function trayHTML() {
   const hot = view === 'build' && live && asked && (ph === 'group' || ph === 'join') ? { fi: ps.frames.length - 1, act: ph } : undefined
   const total = P.kind === 'open' ? `<div class="total">${l.bw.total} <b class="f">${P.a}</b></div>` : ''
   return total + matPV('−',
-    barsHTML(ps.tens, live ? { act: 'aten' } : {}),
+    barsHTML(ps.tens, live ? { act: 'aten', row: true } : { row: true }),
     framesHTML(ps.frames, { ...(live ? { act: 'aone' } : {}), hot, ghost: live && ph === 'open', unfold: ps.unfold }),
-    trackTens(P.bt, ps.takenT, ps.freshT), trackFrame(P.bo, ps.takenO, ps.freshO), mo)
+    trackTens(P.bt, ps.takenT, ps.freshT, true), trackFrame(P.bo, ps.takenO, ps.freshO), mo)
 }
 
 function renderTray() {
@@ -149,8 +149,8 @@ function hintText(): string {
   if (view === 'num') return P.kind === 'open' ? b.picOpen : P.borrow ? (opened() ? l.hWrite : b.num) : l.hNumbers
   if (n === 'move') {
     const ph = phase(), left = ps.frames.at(-1) ?? 0
-    if (ph === 'open') return P.kind === 'open' ? b.openTry(P.a) : l.hBreak
-    if (ph === 'group') return l.hGroup(P.bo - ps.takenO)
+    if (ph === 'open') return P.kind === 'open' ? b.openTry(P.a) : b.open
+    if (ph === 'group') return b.group(P.bo - ps.takenO)
     if (ph === 'join') return l.hJoin(left, ps.frames[0] ?? 0, 10 - left)
     return l.hTakeTens(P.bt - ps.takenT)
   }
@@ -161,7 +161,7 @@ function hintText(): string {
 }
 
 /* moves */
-const ctx: SubCtx = { get root() { return $('#btray') }, cur: () => ps, render }
+const ctx: SubCtx = { get root() { return $('#btray') }, cur: () => ps, render, bar: ROD }
 
 function go(fn: () => Promise<void>) {
   const s = ps

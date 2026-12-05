@@ -270,12 +270,46 @@ span.cell{cursor:default}
 .choice .btn{flex:1;padding:16px 10px}
 .card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px 12px;border:0;border-radius:16px;background:var(--card);box-shadow:0 4px 0 var(--line);font-weight:700;font-size:15px;line-height:1.2;color:var(--ink);cursor:pointer}
 .card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.cpic{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;color:var(--ink2)}
-.cpic svg{width:20px;height:20px}
-.cpic .bar{width:10px;height:44px}
-.mini{display:grid;grid-template-columns:repeat(5,10px);gap:2px}
-.mini:has(.cb:nth-child(3):last-child){grid-template-columns:repeat(3,10px)}
-.mini .cb{--s:10px;border-radius:3px}
+.cpic{--u:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:48px;color:var(--ink2)}
+.cpic svg{width:18px;height:18px}
+.cpic .bar{width:calc(var(--u)*11.375);height:var(--u);border-radius:2px}
+.mini{display:flex;gap:calc(var(--u)/8)}
+.mini .cb{--s:var(--u);border-radius:2px}
+.mini .cb:nth-child(6){margin-left:calc(var(--u)/4)}
+/*
+  Workshop blocks. A ten is ten ones joined in a row, and ten loose ones lie in a row of exactly the same size:
+  a cube is --u wide, the gap between cubes --u/8, with --u/4 more after the fifth, so a row of ten is 11.375 --u.
+  The joins in a ten are drawn in percentages of its width, so it keeps its look at any size (also while it flies).
+*/
+:root{
+  --rod-cut:rgba(12,45,95,.5);
+  --rod-cuts:linear-gradient(var(--rod-cut),var(--rod-cut)) 50% 0/3.297% 100% no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 18.182%,var(--rod-cut) 18.182% 20.4545%) 0 0/48.352% 100% no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 18.182%,var(--rod-cut) 18.182% 20.4545%) 100% 0/48.352% 100% no-repeat;
+  --rod:var(--rod-cuts),linear-gradient(180deg,rgba(255,255,255,.4) 0 12%,transparent 34%),linear-gradient(180deg,#6FAEEE 0%,#3F86DB 55%,#2A69B8 100%);
+}
+#btray{container-type:inline-size}
+.mat.rows{--u:clamp(9px,calc((100cqw - 50px)/22.75),20px);--r:calc(var(--u)*.27);--rg:max(5px,calc(var(--u)*.3))}
+.bar.row:not(.ghost){background:var(--rod);box-shadow:inset 0 0 0 1px rgba(12,45,95,.3),inset 0 -2px 0 rgba(0,0,0,.13),0 2px 0 var(--ten-d),0 3px 4px rgba(60,40,10,.22)}
+.mat.rows .bar{width:calc(var(--u)*11.375);height:var(--u);border-radius:var(--r)}
+.mat.rows .bar.g5{margin:var(--rg) 0 0}
+.mat.rows .tcell{flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--rg)}
+.mat.rows:not(.lone) .tcell{min-height:var(--u);min-width:calc(var(--u)*11.375)}
+.mat.rows .ocell{gap:var(--rg);min-height:var(--u);min-width:calc(var(--u)*11.375)}
+.mat.rows .frame{display:flex;gap:calc(var(--u)/8);padding:0;border-radius:var(--r)}
+.mat.rows .frame:not(.hot,.ghost,.track){background:none;box-shadow:none}
+.mat.rows .sl{width:var(--u);height:var(--u);border-radius:var(--r)}
+.mat.rows .sl:nth-child(6){margin-left:calc(var(--u)/4)}
+.mat.rows .cb{--s:var(--u);border-radius:var(--r)}
+.mat.rows .frame.hot{overflow:visible}
+.mat.rows .frame.hot::after{transform:none;border-radius:var(--r);background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.6) 50%,transparent 80%) -200% 0/50% 100% no-repeat;animation:sweep 2s ease-in-out infinite}
+@keyframes sweep{55%,100%{background-position:300% 0}}
+/* A ten that was just opened: the joined ten lies where it landed, then lets go of its ten ones. */
+.mat.rows .frame.unfold::before{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r);background:var(--rod);pointer-events:none;animation:letgo .55s ease-in .15s both}
+.mat.rows .frame.unfold .cb{animation:loose .4s ease-out backwards;animation-delay:calc(.45s + var(--i,0) * 35ms)}
+@keyframes letgo{to{opacity:0}}
+@keyframes loose{50%{transform:translateY(-24%)}}
+.pic .bar.row:not(.ghost){--rod-cut:#3F86DB;background:var(--rod-cuts),rgba(63,134,219,.14);border:2px solid #3F86DB;box-shadow:none}
 .bend{text-align:center;padding:30px 10px 40px}
 .bend .dogwrap{width:168px;height:168px;margin:0 auto 14px;cursor:pointer}
 .bend p{color:var(--ink2);max-width:42ch;margin:8px auto 22px}

@@ -21,6 +21,7 @@ Node 24 (`.nvmrc`), npm, Vite 8, TypeScript 7 (strict, `noUncheckedIndexedAccess
 - Never change the storage key or break old saves: `repair()` must accept every earlier shape. Her progress lives only in that origin's localStorage, so `base: '/blokjes/'` is permanent.
 - Moves in `session.ts` are shared by taps and `replay()`, and bail out with `if (ps !== s) return` when the sum changes mid-flight. Keep both properties. The take-away moves live in `submoves.ts`, shared with the borrowing workshop, and bail out the same way through `c.cur() !== s`.
 - The borrowing workshop (`borrow.ts`) never marks anything wrong: no reveals, misses, slip counts, timing or dropping back.
+- In the workshop a ten and ten loose ones take up exactly the same space (`.mat.rows` in `style.css`: both are rows of ten at the same cube size and spacing). Keep that when touching its blocks.
 - No emojis; icons are inline SVG. Typographic apostrophes and quotes in visible text.
 - New versions wait for her: the service worker is in prompt mode and only swaps when she taps Update (home banner, or For grown-ups). `update.ts` checks on open, on return to the app and every 30 minutes. Keep it that way so a version never changes mid-session.
 - Honour `prefers-reduced-motion` (`REDUCE` in `motion.ts`).

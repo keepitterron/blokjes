@@ -4,8 +4,8 @@ import { burst, center, fly, GREENS, landAt, REDUCE, wait } from './motion.ts'
 import { SND } from './sound.ts'
 
 export interface SubState { locked: boolean; tens: number; frames: number[]; takenO: number; takenT: number; unfold?: number | undefined; freshO?: number | undefined; freshT?: number | undefined }
-/** root: the tray. cur: the live state, so a move can tell if the sum changed mid-flight. */
-export interface SubCtx { readonly root: HTMLElement; cur: () => SubState; render: () => void }
+/** root: the tray. cur: the live state, so a move can tell if the sum changed mid-flight. bar: the ten that flies, when it is not the upright bar. */
+export interface SubCtx { readonly root: HTMLElement; cur: () => SubState; render: () => void; bar?: string }
 
 /** A cube that landed before the rest of its group stays in its slot until the tray redraws. */
 const settle = (c: SubCtx, s: SubState, slot: HTMLElement | undefined) => { if (slot && c.cur() === s) slot.innerHTML = CUBE }
@@ -28,7 +28,7 @@ export async function openTen(c: SubCtx, el?: HTMLElement) {
   src.classList.add('shake'); SND.crack()
   await wait(REDUCE ? 0 : 280); if (c.cur() !== s) return
   const dest = one(c, '#gframe'), pt = dest && center(dest)
-  await fly(src, dest, BAR, { dur: 440, fast: s.locked }); if (c.cur() !== s) return
+  await fly(src, dest, c.bar ?? BAR, { dur: 440, fast: s.locked }); if (c.cur() !== s) return
   burst(pt, GREENS, 14, 46)
   s.tens--
   if (s.frames.length === 1 && s.frames[0] === 0) { s.frames = [10]; s.unfold = 0 } else { s.frames.push(10); s.unfold = s.frames.length - 1 }
@@ -65,6 +65,6 @@ export async function takeTen(c: SubCtx, el?: HTMLElement) {
   const s = c.cur()
   const src = el ?? all(c, '#aT [data-act="aten"]').pop(); if (!src) return
   const dest = one(c, '#tkT'), pt = dest && center(dest)
-  await fly(src, dest, BAR, { fast: s.locked }); if (c.cur() !== s) return
+  await fly(src, dest, c.bar ?? BAR, { fast: s.locked }); if (c.cur() !== s) return
   s.tens--; s.freshT = s.takenT++; SND.pop(); c.render(); landAt(pt)
 }

@@ -201,6 +201,8 @@
 :where(:root[data-palette="squiggles"]) .bar{
   background:repeating-linear-gradient(180deg,transparent 0 8.5px,rgba(21,19,24,.6) 8.5px 10px),linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.8) 3px 5.5px,transparent 5.5px),var(--ten);
   box-shadow:inset 0 0 0 2px #151318,2px 2px 0 #151318}
+:where(:root[data-palette="squiggles"]){--rod-cut:#151318;--rod:var(--rod-cuts),linear-gradient(180deg,transparent 0 16%,rgba(255,255,255,.8) 16% 34%,transparent 34%),var(--ten)}
+:where(:root[data-palette="squiggles"]) .bar.row:not(.ghost,.pic *){box-shadow:inset 0 0 0 2px #151318,2px 2px 0 #151318}
 /* Confetti: little squiggles in black and rainbow colours. */
 :where(:root[data-palette="squiggles"]) .conf.sq{width:22px;height:11px;border-radius:0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M4 10q6-9 12 0t12 0t12 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M4 10q6-9 12 0t12 0t12 0'/%3E%3C/svg%3E") center/contain no-repeat}
 :where(:root[data-palette="squiggles"]) .conf.go{background:#151318}
